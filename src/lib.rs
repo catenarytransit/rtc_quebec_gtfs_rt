@@ -69,8 +69,7 @@ pub struct BorneVirtuelleArretParcours {
 pub async fn obtenir_la_liste_des_itinéraires(
     client: Client,
 ) -> Result<Vec<Parcour>, Box<dyn Error + Send + Sync>> {
-    let parcours_url =
-        format!("{API_BASE_URL}/ListeParcours?source=appmobileios");
+    let parcours_url = format!("{API_BASE_URL}/ListeParcours?source=appmobileios");
 
     let response = client
         .get(parcours_url)
@@ -420,7 +419,8 @@ pub async fn faire_les_donnees_gtfs_rt(
                 if let Some(service_date) = service_date {
                     if let Some(calendar_first) = service_date.get(0) {
                         let calendar_first = calendar_first.date;
-                        let reference_midnight = calc_reference_midnight(gtfs_date_to_chrono(calendar_first));
+                        let reference_midnight =
+                            calc_reference_midnight(gtfs_date_to_chrono(calendar_first));
 
                         //trip start time
 
@@ -831,13 +831,9 @@ mod tests {
             }
         }
 
-        let faire_les_donnees_gtfs_rt = faire_les_donnees_gtfs_rt(
-            &gtfs,
-            client.clone(),
-            None,
-        )
-        .await
-        .unwrap();
+        let faire_les_donnees_gtfs_rt = faire_les_donnees_gtfs_rt(&gtfs, client.clone(), None)
+            .await
+            .unwrap();
 
         let mut error_date_count: usize = 0;
 
@@ -864,7 +860,8 @@ mod tests {
                             .unwrap()
                             .date;
 
-                        let reference_midnight = calc_reference_midnight(gtfs_date_to_chrono(service_date));
+                        let reference_midnight =
+                            calc_reference_midnight(gtfs_date_to_chrono(service_date));
 
                         // obtenir l'heure de début du voyage
                         // get start time from trip
@@ -919,8 +916,12 @@ mod tests {
 
 // Keep the existing Montreal noon-minus-twelve-hours GTFS time origin.
 fn gtfs_date_to_chrono(date: jiff::civil::Date) -> chrono::NaiveDate {
-    chrono::NaiveDate::from_ymd_opt(i32::from(date.year()), date.month() as u32, date.day() as u32)
-        .expect("Jiff civil date is representable in Chrono")
+    chrono::NaiveDate::from_ymd_opt(
+        i32::from(date.year()),
+        date.month() as u32,
+        date.day() as u32,
+    )
+    .expect("Jiff civil date is representable in Chrono")
 }
 
 #[cfg(test)]
@@ -932,9 +933,13 @@ mod gtfs_date_tests {
     fn civil_date_conversion_preserves_service_origin() {
         for (year, month, day) in [(2028, 2, 29), (2026, 3, 8), (2026, 11, 1)] {
             let date = jiff::civil::Date::new(year, month, day).unwrap();
-            let expected = NaiveDate::from_ymd_opt(i32::from(year), month as u32, day as u32).unwrap();
+            let expected =
+                NaiveDate::from_ymd_opt(i32::from(year), month as u32, day as u32).unwrap();
             assert_eq!(gtfs_date_to_chrono(date), expected);
-            assert_eq!(calc_reference_midnight(gtfs_date_to_chrono(date)), calc_reference_midnight(expected));
+            assert_eq!(
+                calc_reference_midnight(gtfs_date_to_chrono(date)),
+                calc_reference_midnight(expected)
+            );
         }
     }
 }
